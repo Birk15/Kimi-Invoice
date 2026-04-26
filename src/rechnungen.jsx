@@ -6,6 +6,24 @@ export default function InvoiceApp() {
   const [items, setItems] = useState([{ name: "" }]);
   const [amount, setAmount] = useState(0);
 
+  function getInitials(name) {
+    return name
+      .split(" ")
+      .map((word) => word.charAt(0))
+      .join("")
+      .toUpperCase();
+  }
+
+  function formatDateShort(date) {
+    const d = new Date(date);
+
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = String(d.getFullYear()).slice(-2);
+
+    return `${day}${month}${year}`;
+  }
+
   const addDate = () => {
     setItems([...items, { name: "", price: 3 }]);
   };
@@ -27,11 +45,17 @@ export default function InvoiceApp() {
     doc.text("Kimi Throm", 10, 25);
     doc.text("Rechnung", 10, 35);
 
+    let initials = getInitials(customer);
+    let rechnugsnummer = `${initials}-${formatDateShort(new Date())}`;
+
+    let date1 = items[0].name;
+    let date2 = items[items.length - 1].name;
+
     doc.setFontSize(11); // kleiner!
     doc.text("Datum: " + new Date().toLocaleDateString(), 165, 18);
-    doc.text("Rechnungszeitraum", 165, 25);
+    doc.text(date1 + " - " + date2, 165, 25);
     doc.text(customer, 165, 32);
-    doc.text("Nr.: Datum + Kürzel", 165, 39);
+    doc.text(`Nr.: ${rechnugsnummer}`, 165, 39);
 
     // Kunde
     doc.setFontSize(12);
@@ -63,7 +87,7 @@ export default function InvoiceApp() {
     );
 
     doc.text(
-      "Trainingsgruppe geteilt. bei Abwesenheit muss auch gezahlt werden, es sei den es sind Ferien.",
+      "Trainingsgruppe geteilt. bei Abwesenheit muss auch gezahlt werden, es sei denn es sind Ferien.",
       10,
       y + 55,
     );
